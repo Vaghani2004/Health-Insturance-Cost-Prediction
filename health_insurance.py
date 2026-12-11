@@ -10,11 +10,13 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.svm import SVR
+import warnings
 
 # 1. Page Configuration (Must be the first Streamlit command)
 st.set_page_config(
@@ -366,7 +368,9 @@ def load_dataset(path_str: str | None) -> pd.DataFrame | None:
 def load_or_train_model(dataset_path_str: str | None):
     if MODEL_PATH.exists():
         try:
-            loaded = joblib.load(MODEL_PATH)
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", InconsistentVersionWarning)
+                loaded = joblib.load(MODEL_PATH)
             return loaded, "Loaded from model_joblib_gr"
         except Exception:
             pass
